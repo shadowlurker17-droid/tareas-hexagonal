@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 final class AdaptadorWeb {
-    public function __construct(private GestionTareas $modelo) {}
+    public function __construct(private GestionTareas $casosUso) {}
     private function id($valor): int {
         $id = filter_var($valor, FILTER_VALIDATE_INT, ['options'=>['min_range'=>1]]);
         if ($id === false) throw new InvalidArgumentException('Identificador inválido.');
@@ -16,10 +16,10 @@ final class AdaptadorWeb {
                 $accion = $_POST['accion'] ?? '';
                 $titulo = is_string($_POST['titulo'] ?? null) ? $_POST['titulo'] : '';
                 switch ($accion) {
-                    case 'crear': $this->modelo->crear($titulo); $texto = 'Tarea registrada correctamente.'; break;
-                    case 'editar': $this->modelo->editar($this->id($_POST['id'] ?? null),$titulo); $texto = 'Tarea actualizada.'; break;
-                    case 'estado': $this->modelo->cambiarEstado($this->id($_POST['id'] ?? null)); $texto = 'Estado actualizado.'; break;
-                    case 'eliminar': $this->modelo->eliminar($this->id($_POST['id'] ?? null)); $texto = 'Tarea eliminada.'; break;
+                    case 'crear': $this->casosUso->crear($titulo); $texto = 'Tarea registrada correctamente.'; break;
+                    case 'editar': $this->casosUso->editar($this->id($_POST['id'] ?? null),$titulo); $texto = 'Tarea actualizada.'; break;
+                    case 'estado': $this->casosUso->cambiarEstado($this->id($_POST['id'] ?? null)); $texto = 'Estado actualizado.'; break;
+                    case 'eliminar': $this->casosUso->eliminar($this->id($_POST['id'] ?? null)); $texto = 'Tarea eliminada.'; break;
                     default: throw new InvalidArgumentException('Acción desconocida.');
                 }
                 $_SESSION['hex_mensaje'] = ['texto'=>$texto,'error'=>false];
@@ -29,10 +29,10 @@ final class AdaptadorWeb {
         $mensaje = $_SESSION['hex_mensaje'] ?? null; unset($_SESSION['hex_mensaje']);
         $editando = null;
         if (isset($_GET['editar'])) {
-            try { $editando = $this->modelo->buscar($this->id($_GET['editar']))->datos(); }
+            try { $editando = $this->casosUso->buscar($this->id($_GET['editar']))->datos(); }
             catch (InvalidArgumentException $ex) { $mensaje = ['texto'=>$ex->getMessage(),'error'=>true]; }
         }
-        $tareas = $this->modelo->listar();
+        $tareas = $this->casosUso->listar();
         $arquitectura = 'Hexagonal';
         require __DIR__ . '/vista.php';
     }
